@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DZ SOFT | ديزاد سوفت - حلول برمجية عالمية</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #0b0518;
+      --bg-surface: #160b2e;
+      --primary: #7c3aed;
+      --secondary: #a855f7;
+      --accent: #d946ef;
+      --text-main: #f8fafc;
+      --text-muted: #c4b5fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Cairo', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.lang-en { font-family: 'Inter', 'Cairo', sans-serif; }
+
+    /* 3D Neural Particle Canvas */
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Mouse-Tracking Spotlight */
+    #cursor-spotlight {
+      position: fixed;
+      width: 560px;
+      height: 560px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--primary) 24%, transparent) 0%,
+        color-mix(in srgb, var(--secondary) 10%, transparent) 40%,
+        transparent 72%
+      );
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease;
+    }
+
+    /* Ambient Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(36px, -42px) scale(1.12); }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--bg-surface) 84%, transparent),
+        color-mix(in srgb, var(--bg-dark) 90%, transparent)
+      );
+      border: 1px solid color-mix(in srgb, var(--secondary) 28%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 3D Tilt Cards */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    .tilt-card:hover {
+      border-color: color-mix(in srgb, var(--secondary) 72%, transparent);
+      box-shadow: 0 24px 60px color-mix(in srgb, var(--primary) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        color-mix(in srgb, var(--secondary) 24%, transparent),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tilt-card:hover::before { opacity: 1; }
+    .tilt-inner { transform: translateZ(20px); }
+
+    /* Gradients & Glow Buttons */
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 42%, var(--secondary) 78%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 55%, var(--accent) 100%);
+      box-shadow: 0 0 28px color-mix(in srgb, var(--primary) 52%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 42px color-mix(in srgb, var(--secondary) 68%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Isometric Hero Float */
+    @keyframes floatIso {
+      0%, 100% { transform: translateY(0px) rotateX(6deg) rotateY(-6deg); }
+      50% { transform: translateY(-14px) rotateX(9deg) rotateY(-2deg); }
+    }
+
+    .hero-iso-float {
+      animation: floatIso 7s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+
+    /* Pulse Dot */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--secondary) 75%, transparent); }
+      70% { box-shadow: 0 0 0 10px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .pulse-dot { animation: pulseRing 2.2s infinite; }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: perspective(1000px) translateY(30px) scale(0.98);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: perspective(1000px) translateY(0) scale(1);
+    }
+
+    /* Toast */
+    #app-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 300;
+    }
+    #app-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--primary) 65%, #111); border-radius: 4px; }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-violet-600 selection:text-white">
+
+  <!-- 5D Background Layers -->
+  <canvas id="neural-canvas"></canvas>
+  <div id="cursor-spotlight"></div>
+  <div class="ambient-orb w-96 h-96 top-10 -right-24" style="background: var(--primary);"></div>
+  <div class="ambient-orb w-[34rem] h-[34rem] top-[38%] -left-32" style="background: var(--secondary); animation-delay: -5s;"></div>
+  <div class="ambient-orb w-96 h-96 bottom-16 right-1/4" style="background: var(--accent); animation-delay: -9s;"></div>
+
+  <!-- Main Content -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- ================= 1. NAVBAR ================= -->
+    <header class="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-4">
+      <nav class="max-w-7xl mx-auto glass-card rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-3 group sound-trigger">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition group-hover:scale-105"
+               style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7l9 5 9-5-9-5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l9 5 9-5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 5 9-5" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span id="site-brand-en" class="block text-base sm:text-lg font-extrabold tracking-wide text-white">DZ SOFT</span>
+            <span id="site-brand-ar" class="block text-[11px] font-semibold text-purple-300">ديزاد سوفت</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden lg:flex items-center gap-7 text-sm font-semibold text-purple-100/85">
+          <a href="#hero" class="hover:text-white transition sound-trigger" data-i18n="navHome">الرئيسية</a>
+          <a href="#services" class="hover:text-white transition sound-trigger" data-i18n="navServices">خدماتنا</a>
+          <a href="#portfolio" class="hover:text-white transition sound-trigger" data-i18n="navPortfolio">أعمالنا</a>
+          <a href="#methodology" class="hover:text-white transition sound-trigger" data-i18n="navMethod">منهجيتنا</a>
+          <a href="#booking" class="hover:text-white transition sound-trigger" data-i18n="navContact">تواصل معنا</a>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="sound-toggle" type="button" title="Toggle Audio FX"
+            class="px-3 py-2 rounded-xl border border-purple-500/30 bg-purple-950/60 hover:bg-purple-800/40 text-xs font-semibold text-purple-200 flex items-center gap-1.5 transition">
+            <span id="sound-icon">🔇</span>
+            <span class="hidden sm:inline" data-i18n="soundLabel">الصوت</span>
+          </button>
+
+          <button id="lang-toggle" type="button"
+            class="px-3 py-2 rounded-xl border border-purple-500/30 bg-purple-950/60 hover:bg-purple-800/40 text-xs font-bold text-white transition">
+            <span id="lang-label">EN</span>
+          </button>
+
+          <a href="#booking"
+            class="hidden sm:inline-flex items-center gap-2 btn-primary-glow text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl sound-trigger">
+            <span data-i18n="navCta">ابدأ مشروعك معنا</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-purple-500/30 bg-purple-950/60 text-purple-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden max-w-7xl mx-auto mt-2 glass-card rounded-2xl p-4 lg:hidden flex-col gap-2 text-sm font-semibold">
+        <a href="#hero" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navHome">الرئيسية</a>
+        <a href="#services" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navServices">خدماتنا</a>
+        <a href="#portfolio" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navPortfolio">أعمالنا</a>
+        <a href="#methodology" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navMethod">منهجيتنا</a>
+        <a href="#booking" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navContact">تواصل معنا</a>
+        <a href="#booking" class="mt-1 w-full text-center btn-primary-glow text-white py-2.5 rounded-xl font-bold" data-i18n="navCta">ابدأ مشروعك معنا</a>
+      </div>
+    </header>
+
+    <!-- ================= 2. HERO SECTION ================= -->
+    <section id="hero" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-20 lg:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6 reveal">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-purple-900/45 border border-purple-500/35 text-purple-200 text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full pulse-dot" style="background: var(--secondary);"></span>
+            <span id="site-hero-badge">رائد التحول الرقمي وتطوير البرمجيات في الجزائر</span>
+          </div>
+
+          <h1 id="site-hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2] tracking-tight text-gradient">
+            نبتكر حلولاً برمجية عالمية تبني مستقبل أعمالكم
+          </h1>
+
+          <p id="site-hero-subtitle" class="text-base sm:text-lg text-purple-100/75 leading-relaxed max-w-2xl">
+            من الجزائر نحو آفاق تكنولوجية جديدة: نصمم ونطور منصات سحابية، تطبيقات هواتف ذكية، وحلول ذكاء اصطناعي بمعايير هندسية عالمية وبأيدٍ وخبرات جزائرية متمكنة.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#booking"
+              class="btn-primary-glow text-white font-bold px-7 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2 sound-trigger">
+              <span data-i18n="heroCta1">تواصل مع مستشار تقني</span>
+              <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+              </svg>
+            </a>
+            <a href="#portfolio"
+              class="px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-purple-100 bg-purple-950/60 border border-purple-500/40 hover:bg-purple-900/50 transition sound-trigger"
+              data-i18n="heroCta2">
+              استكشف أعمالنا
+            </a>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-6 max-w-xl">
+            <div class="glass-card tilt-card rounded-2xl p-4 text-center sound-trigger">
+              <div class="tilt-inner">
+                <div id="site-stat1-val" class="text-2xl sm:text-3xl font-black text-white">+250</div>
+                <div id="site-stat1-lbl" class="text-[11px] sm:text-xs font-semibold text-purple-300 mt-1">مشروع</div>
+              </div>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-4 text-center sound-trigger">
+              <div class="tilt-inner">
+                <div id="site-stat2-val" class="text-2xl sm:text-3xl font-black text-white">+80</div>
+                <div id="site-stat2-lbl" class="text-[11px] sm:text-xs font-semibold text-purple-300 mt-1">مهندس ومطور</div>
+              </div>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-4 text-center sound-trigger">
+              <div class="tilt-inner">
+                <div id="site-stat3-val" class="text-2xl sm:text-3xl font-black text-white">+15</div>
+                <div id="site-stat3-lbl" class="text-[11px] sm:text-xs font-semibold text-purple-300 mt-1">سنة خبرة</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Isometric / 3D Tech Dashboard -->
+        <div class="lg:col-span-5 relative reveal" style="perspective: 1200px; transition-delay: 120ms;">
+          <div class="hero-iso-float glass-card rounded-3xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <span class="text-[11px] font-mono text-purple-300 bg-purple-950/80 px-2.5 py-1 rounded-lg border border-purple-500/25">
+                dz-cloud-core.ai
+              </span>
+            </div>
+
+            <div class="bg-[#090415]/90 rounded-2xl p-4 border border-purple-500/20 mb-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-purple-100" data-i18n="dashTitle">أداء الأنظمة السحابية</span>
+                <span class="text-xs font-mono text-emerald-400 font-bold">99.98% Uptime</span>
+              </div>
+              <div class="flex items-end gap-2 h-28">
+                <div class="flex-1 rounded-t-lg h-[36%]" style="background: color-mix(in srgb, var(--primary) 45%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[55%]" style="background: color-mix(in srgb, var(--primary) 65%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[48%]" style="background: color-mix(in srgb, var(--primary) 82%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[72%]" style="background: color-mix(in srgb, var(--secondary) 65%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[64%]" style="background: color-mix(in srgb, var(--secondary) 82%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[92%]" style="background: linear-gradient(to top, var(--primary), var(--secondary));"></div>
+                <div class="flex-1 rounded-t-lg h-[82%]" style="background: linear-gradient(to top, var(--primary), var(--accent));"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-purple-950/60 rounded-2xl p-3.5 border border-purple-500/20">
+                <div class="text-[11px] text-purple-300" data-i18n="dashApi">استجابة API</div>
+                <div class="text-xl font-black text-white font-mono mt-0.5">18 ms</div>
+                <div class="text-[10px] text-emerald-400 font-semibold mt-1">Algiers Node</div>
+              </div>
+              <div class="bg-purple-950/60 rounded-2xl p-3.5 border border-purple-500/20">
+                <div class="text-[11px] text-purple-300" data-i18n="dashUsers">مستخدم نشط</div>
+                <div class="text-xl font-black text-white font-mono mt-0.5">42.8K</div>
+                <div class="text-[10px] text-fuchsia-300 font-semibold mt-1">+24%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. SERVICES ================= -->
+    <section id="services" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+        <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--secondary);" data-i18n="servicesTag">ماذا نقدم</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white mt-2" data-i18n="servicesTitle">خدماتنا البرمجية المتكاملة</h2>
+        <p class="text-sm sm:text-base text-purple-200/70 mt-3" data-i18n="servicesSub">
+          حلول رقمية مصممة خصيصاً لتطوير وتسريع نمو مؤسستك بأحدث التقنيات العالمية.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal sound-trigger">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5" style="background: color-mix(in srgb, var(--primary) 22%, transparent);">
+              <svg class="w-7 h-7 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+            </div>
+            <h3 id="site-s1-title" class="text-lg font-extrabold text-white mb-2.5">التحول الرقمي والذكاء الاصطناعي</h3>
+            <p id="site-s1-desc" class="text-sm text-purple-200/75 leading-relaxed">أتمتة العمليات وتحليل البيانات الضخمة باستخدام نماذج الذكاء الاصطناعي لرفع كفاءة القرار.</p>
+          </div>
+        </div>
+
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal sound-trigger" style="transition-delay: 80ms;">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5" style="background: color-mix(in srgb, var(--primary) 22%, transparent);">
+              <svg class="w-7 h-7 text-violet-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+            </div>
+            <h3 id="site-s2-title" class="text-lg font-extrabold text-white mb-2.5">الأنظمة السحابية وحلول ERP</h3>
+            <p id="site-s2-desc" class="text-sm text-purple-200/75 leading-relaxed">بناء وإدارة أنظمة تخطيط موارد المؤسسات السحابية الآمنة والمتوافقة مع السوق الجزائري.</p>
+          </div>
+        </div>
+
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal sound-trigger" style="transition-delay: 160ms;">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5" style="background: color-mix(in srgb, var(--secondary) 22%, transparent);">
+              <svg class="w-7 h-7 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+            </div>
+            <h3 id="site-s3-title" class="text-lg font-extrabold text-white mb-2.5">تطبيقات الهواتف الذكية</h3>
+            <p id="site-s3-desc" class="text-sm text-purple-200/75 leading-relaxed">تصميم وتطوير تطبيقات فائقة السرعة (iOS & Android) بتجربة مستخدم سلسة ودعم الدفع الإلكتروني.</p>
+          </div>
+        </div>
+
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal sound-trigger" style="transition-delay: 240ms;">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5" style="background: color-mix(in srgb, var(--secondary) 22%, transparent);">
+              <svg class="w-7 h-7 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+            </div>
+            <h3 id="site-s4-title" class="text-lg font-extrabold text-white mb-2.5">تطوير البرمجيات المخصصة</h3>
+            <p id="site-s4-desc" class="text-sm text-purple-200/75 leading-relaxed">هندسة منصات ويب وواجهات برمجة تطبيقات (APIs) مصممة بالكامل وفق متطلبات مشروعك.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. PORTFOLIO ================= -->
+    <section id="portfolio" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+        <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--secondary);" data-i18n="portTag">قصص نجاح</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white mt-2" data-i18n="portTitle">أحدث أعمالنا ومشاريعنا</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden reveal sound-trigger">
+          <div class="h-44 p-6 flex flex-col justify-between" style="background: linear-gradient(135deg, #2e1065, #6d28d9, #a21caf);">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/15 text-white backdrop-blur">Fintech</span>
+              <span class="text-xs font-mono text-purple-100">iOS • Android</span>
+            </div>
+            <div class="w-full h-14 rounded-xl bg-black/30 border border-white/15 backdrop-blur flex items-center justify-between px-4">
+              <div>
+                <div class="text-[10px] text-purple-200">DZ Pay Wallet</div>
+                <div class="text-base font-black text-white font-mono">145,200 DZD</div>
+              </div>
+              <span class="w-7 h-7 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-bold text-xs">✓</span>
+            </div>
+          </div>
+          <div class="p-6 tilt-inner">
+            <h3 id="site-p1-title" class="text-lg font-extrabold text-white mb-2">تطبيق دفع إلكتروني وحلول Fintech</h3>
+            <p id="site-p1-desc" class="text-sm text-purple-200/75 leading-relaxed">محفظة رقمية متكاملة تدعم البطاقة الذهبية وCIB مع تشفير بنكي فائق الأمان وتحويل فوري.</p>
+          </div>
+        </article>
+
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden reveal sound-trigger" style="transition-delay: 90ms;">
+          <div class="h-44 p-6 flex flex-col justify-between" style="background: linear-gradient(135deg, #1e1b4b, #4c1d95, #7e22ce);">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/15 text-white backdrop-blur">ERP</span>
+              <span class="text-xs font-mono text-purple-100">Cloud • Web</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="h-12 rounded-lg bg-black/30 border border-white/10 p-2"><div class="w-6 h-1.5 bg-fuchsia-400 rounded mb-1.5"></div><div class="w-full h-1.5 bg-white/25 rounded"></div></div>
+              <div class="h-12 rounded-lg bg-black/30 border border-white/10 p-2"><div class="w-8 h-1.5 bg-emerald-400 rounded mb-1.5"></div><div class="w-full h-1.5 bg-white/25 rounded"></div></div>
+              <div class="h-12 rounded-lg bg-black/30 border border-white/10 p-2"><div class="w-5 h-1.5 bg-violet-400 rounded mb-1.5"></div><div class="w-full h-1.5 bg-white/25 rounded"></div></div>
+            </div>
+          </div>
+          <div class="p-6 tilt-inner">
+            <h3 id="site-p2-title" class="text-lg font-extrabold text-white mb-2">نظام إدارة مؤسسات ERP للقطاع اللوجستي</h3>
+            <p id="site-p2-desc" class="text-sm text-purple-200/75 leading-relaxed">منصة موحدة لتتبع الشحنات عبر 58 ولاية، إدارة المخزون، والفوترة الآلية في الوقت الفعلي.</p>
+          </div>
+        </article>
+
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden reveal sound-trigger" style="transition-delay: 180ms;">
+          <div class="h-44 p-6 flex flex-col justify-between" style="background: linear-gradient(135deg, #4a044e, #6b21a8, #3b0764);">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/15 text-white backdrop-blur">E-Commerce</span>
+              <span class="text-xs font-mono text-purple-100">Next.js • AI</span>
+            </div>
+            <div class="h-14 rounded-xl bg-black/30 border border-white/15 p-3 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg" style="background: linear-gradient(135deg, var(--primary), var(--accent));"></div>
+              <div class="space-y-1.5 flex-1">
+                <div class="w-2/3 h-2 bg-white/70 rounded"></div>
+                <div class="w-1/3 h-2 bg-fuchsia-300/70 rounded"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 tilt-inner">
+            <h3 id="site-p3-title" class="text-lg font-extrabold text-white mb-2">منصة تجارة إلكترونية وطنية</h3>
+            <p id="site-p3-desc" class="text-sm text-purple-200/75 leading-relaxed">سوق رقمي متعدد التجار مع توصيات ذكية بالذكاء الاصطناعي وربط مباشر مع شركات التوصيل.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 5. METHODOLOGY & TECH STACK ================= -->
+    <section id="methodology" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="glass-card rounded-[2rem] p-7 sm:p-10 lg:p-12 reveal">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-white" data-i18n="methodTitle">كيف نعمل؟ منهجيتنا في التطوير</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">01</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m1Title">الاستشارة والتحليل</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m1Desc">دراسة دقيقة لاحتياجات مشروعك وتحديد خارطة الطريق التقنية.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">02</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m2Title">التصميم والهندسة</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m2Desc">بناء واجهات UI/UX عصرية ومعمارية قابلة للتوسع العالي.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">03</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m3Title">التطوير والاختبار</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m3Desc">برمجة نظيفة وفق منهجية Agile مع اختبارات أمان وأداء شاملة.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">04</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m4Title">الإطلاق والدعم 24/7</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m4Desc">نشر آمن على السحابة مع صيانة وتحديثات مستمرة.</p>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-purple-500/20 text-center">
+          <div class="text-xs font-bold text-purple-300 mb-4" data-i18n="techTitle">التقنيات التي نتقنها</div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <span class="px-4 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-xs sm:text-sm font-mono font-bold text-purple-100">Python</span>
+            <span class="px-4 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-xs sm:text-sm font-mono font-bold text-purple-100">React</span>
+            <span class="px-4 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-xs sm:text-sm font-mono font-bold text-purple-100">Node.js</span>
+            <span class="px-4 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-xs sm:text-sm font-mono font-bold text-purple-100">Flutter</span>
+            <span class="px-4 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-xs sm:text-sm font-mono font-bold text-purple-100">AWS</span>
+            <span class="px-4 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-xs sm:text-sm font-mono font-bold text-purple-100">PostgreSQL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. TRUST & TESTIMONIALS ================= -->
+    <section id="trust" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <h2 class="text-3xl sm:text-4xl font-black text-white" data-i18n="trustTitle">لماذا يثق بنا شركاؤنا في الجزائر؟</h2>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="glass-card tilt-card rounded-3xl p-6 text-center reveal">
+            <div class="tilt-inner">
+              <div class="text-2xl mb-3 font-black text-fuchsia-300">01</div>
+              <h3 class="font-extrabold text-white text-sm sm:text-base" data-i18n="t1Title">بيئة محلية بمعايير عالمية</h3>
+            </div>
+          </div>
+          <div class="glass-card tilt-card rounded-3xl p-6 text-center reveal" style="transition-delay: 80ms;">
+            <div class="tilt-inner">
+              <div class="text-2xl mb-3 font-black text-fuchsia-300">02</div>
+              <h3 class="font-extrabold text-white text-sm sm:text-base" data-i18n="t2Title">دعم فني وصيانة 24/7</h3>
+            </div>
+          </div>
+          <div class="glass-card tilt-card rounded-3xl p-6 text-center reveal" style="transition-delay: 160ms;">
+            <div class="tilt-inner">
+              <div class="text-2xl mb-3 font-black text-fuchsia-300">03</div>
+              <h3 class="font-extrabold text-white text-sm sm:text-base" data-i18n="t3Title">أمن وحماية فائقة للبيانات</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between reveal">
+          <div class="tilt-inner">
+            <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+            <p class="text-sm sm:text-base text-purple-100/90 leading-relaxed italic" data-i18n="testQuote">
+              "فريق ديزاد سوفت نقل عملياتنا اللوجستية إلى مستوى عالمي. الالتزام بالمواعيد وجودة الكود كانت فوق التوقعات."
+            </p>
+            <div class="flex items-center gap-3 mt-5">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-white" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">أ</div>
+              <div>
+                <div class="text-sm font-bold text-white" data-i18n="testAuthor">أمين بن علي</div>
+                <div class="text-xs text-purple-300" data-i18n="testRole">مدير تقني - الجزائر</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7. BOOKING / CONSULTATION FORM ================= -->
+    <section id="booking" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="glass-card rounded-[2rem] p-7 sm:p-10 lg:p-12 reveal">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--secondary);" data-i18n="bookTag">ابدأ الآن</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white leading-snug" data-i18n="bookTitle">احجز استشارتك المجانية الآن</h2>
+            <p class="text-sm text-purple-200/80 leading-relaxed" data-i18n="bookSub">
+              شاركنا تفاصيل مشروعك وسيتواصل معك أحد مستشارينا التقنيين في أقل من 24 ساعة لتقديم خطة واضحة وتكلفة تقديرية.
+            </p>
+            <div class="pt-4 space-y-2.5 text-sm text-purple-100" dir="ltr">
+              <div class="flex items-center gap-3"><span class="text-fuchsia-400">📞</span> <span id="site-contact-phone">+213 550 00 00 00</span></div>
+              <div class="flex items-center gap-3"><span class="text-fuchsia-400">✉️</span> <span id="site-contact-email">contact@dzsoft.dz</span></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form id="booking-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input id="bk-name" type="text" required placeholder="الاسم الكامل / Full Name"
+                  class="w-full px-4 py-3 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+                <input id="bk-phone" type="tel" required placeholder="رقم الهاتف / WhatsApp"
+                  class="w-full px-4 py-3 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input id="bk-email" type="email" required placeholder="البريد الإلكتروني / Email"
+                  class="w-full px-4 py-3 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+                <select id="bk-service" class="w-full px-4 py-3 rounded-xl bg-purple-950/90 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400">
+                  <option value="التحول الرقمي والذكاء الاصطناعي">التحول الرقمي والذكاء الاصطناعي</option>
+                  <option value="الأنظمة السحابية وحلول ERP">الأنظمة السحابية وحلول ERP</option>
+                  <option value="تطبيقات الهواتف الذكية">تطبيقات الهواتف الذكية</option>
+                  <option value="تطوير البرمجيات المخصصة">تطوير البرمجيات المخصصة</option>
+                </select>
+              </div>
+              <textarea id="bk-details" rows="4" required placeholder="تفاصيل المشروع / Project Details"
+                class="w-full px-4 py-3 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400"></textarea>
+              <button id="bk-submit-btn" type="submit"
+                class="w-full btn-primary-glow text-white font-bold py-3.5 rounded-xl text-sm sm:text-base sound-trigger"
+                data-i18n="bookSubmit">
+                إرسال طلب الاستشارة
+              </button>
+            </form>
+
+            <div id="booking-success" class="hidden text-center py-8 bg-emerald-950/40 border border-emerald-500/35 rounded-2xl mt-4">
+              <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center mx-auto text-2xl mb-3">✓</div>
+              <p class="text-base font-bold text-white" data-i18n="bookSuccess">تم تسجيل طلبك بنجاح في قاعدة البيانات! سنتواصل معك قريباً.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 8. FOOTER (With Hidden Admin Trigger) ================= -->
+    <footer class="mt-auto border-t border-purple-500/20 bg-[#07040e]/95 backdrop-blur-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
+          <!-- Hidden Admin Trigger: Click 5 times OR press Ctrl+Shift+A -->
+          <div id="footer-secret-logo" class="flex items-center gap-3 cursor-pointer select-none" title="">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7l9 5 9-5-9-5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l9 5 9-5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 5 9-5" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-base font-extrabold text-white">DZ SOFT | ديزاد سوفت</div>
+              <div class="text-xs text-purple-300/70">Algiers, Algeria</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-6 text-sm font-semibold text-purple-200/75">
+            <a href="#services" class="hover:text-white transition" data-i18n="navServices">خدماتنا</a>
+            <a href="#portfolio" class="hover:text-white transition" data-i18n="navPortfolio">أعمالنا</a>
+            <a href="#methodology" class="hover:text-white transition" data-i18n="navMethod">منهجيتنا</a>
+            <a href="#booking" class="hover:text-white transition" data-i18n="navContact">تواصل معنا</a>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-purple-500/15 text-center text-xs text-purple-300/60" data-i18n="copyright">
+          © 2026 ديزاد سوفت - جميع الحقوق محفوظة | الجزائر العاصمة
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= HIDDEN ADMIN LOGIN MODAL ================= -->
+  <div id="admin-login-modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-7 relative border-fuchsia-500/40">
+      <button type="button" onclick="window.closeAdminLogin()" class="absolute top-4 left-4 text-purple-300 hover:text-white text-lg font-bold">✕</button>
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center text-xl" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">🔒</div>
+        <h3 class="text-xl font-black text-white">دخول الإدارة</h3>
+        <p class="text-xs text-purple-300 mt-1">لوحة تحكم محمية عبر Firebase Auth</p>
+      </div>
+      <form id="admin-login-form" class="space-y-4">
+        <input id="admin-email-inp" type="email" required placeholder="البريد الإلكتروني للأدمن"
+          class="w-full px-4 py-2.5 rounded-xl bg-purple-950/80 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+        <input id="admin-pass-inp" type="password" required placeholder="كلمة المرور"
+          class="w-full px-4 py-2.5 rounded-xl bg-purple-950/80 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+        <div id="admin-login-err" class="hidden text-xs text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-lg p-2"></div>
+        <button type="submit" class="w-full btn-primary-glow text-white font-bold py-2.5 rounded-xl text-sm">تسجيل الدخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= HIDDEN ADMIN DASHBOARD OVERLAY ================= -->
+  <div id="admin-dashboard" class="fixed inset-0 z-[210] hidden bg-[#090414]/98 backdrop-blur-xl overflow-y-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Top Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-black text-white">لوحة تحكم الأدمن | DZ SOFT</h2>
+          <p id="admin-user-label" class="text-xs text-purple-300 font-mono mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" onclick="window.closeAdminDashboard()" class="px-4 py-2 rounded-xl bg-purple-900/60 border border-purple-500/30 text-xs font-bold text-white hover:bg-purple-800/60">إغلاق اللوحة</button>
+          <button type="button" onclick="window.adminLogout()" class="px-4 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-bold text-rose-200 hover:bg-rose-900/60">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-3 mb-6">
+        <button id="tab-btn-cms" type="button" onclick="window.switchAdminTab('cms')"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold btn-primary-glow text-white">
+          تعديل الموقع (CMS)
+        </button>
+        <button id="tab-btn-bookings" type="button" onclick="window.switchAdminTab('bookings')"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-950/70 border border-purple-500/30 text-purple-200">
+          إدارة الحجوزات (Bookings DB)
+        </button>
+      </div>
+
+      <!-- Tab 1: CMS -->
+      <div id="admin-tab-cms" class="glass-card rounded-3xl p-6 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-purple-300 mb-1">لون الخلفية</label>
+            <input id="cms-bg" type="color" class="w-full h-10 rounded-lg bg-transparent cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs text-purple-300 mb-1">اللون الأساسي</label>
+            <input id="cms-primary" type="color" class="w-full h-10 rounded-lg bg-transparent cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs text-purple-300 mb-1">اللون الثانوي</label>
+            <input id="cms-secondary" type="color" class="w-full h-10 rounded-lg bg-transparent cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div><label class="block text-xs text-purple-300 mb-1">اسم الشركة (إنجليزي)</label><input id="cms-brand-en" type="text" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" /></div>
+          <div><label class="block text-xs text-purple-300 mb-1">اسم الشركة (عربي)</label><input id="cms-brand-ar" type="text" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" /></div>
+          <div><label class="block text-xs text-purple-300 mb-1">الهاتف / واتساب</label><input id="cms-phone" type="text" dir="ltr" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" /></div>
+          <div><label class="block text-xs text-purple-300 mb-1">البريد الإلكتروني</label><input id="cms-email" type="email" dir="ltr" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" /></div>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div><label class="block text-xs text-purple-300 mb-1">الشارة العلوية (Hero Badge)</label><input id="cms-hero-badge" type="text" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" /></div>
+          <div><label class="block text-xs text-purple-300 mb-1">العنوان الرئيسي (Hero Title)</label><input id="cms-hero-title" type="text" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" /></div>
+          <div><label class="block text-xs text-purple-300 mb-1">الوصف الرئيسي (Hero Subtitle)</label><textarea id="cms-hero-sub" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white"></textarea></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div class="space-y-2"><input id="cms-stat1-val" class="w-full px-3 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" placeholder="+250" /><input id="cms-stat1-lbl" class="w-full px-3 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" placeholder="مشروع" /></div>
+          <div class="space-y-2"><input id="cms-stat2-val" class="w-full px-3 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" placeholder="+80" /><input id="cms-stat2-lbl" class="w-full px-3 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" placeholder="مهندس ومطور" /></div>
+          <div class="space-y-2"><input id="cms-stat3-val" class="w-full px-3 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" placeholder="+15" /><input id="cms-stat3-lbl" class="w-full px-3 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white" placeholder="سنة خبرة" /></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">الخدمة 1</div>
+            <input id="cms-s1-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-s1-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">الخدمة 2</div>
+            <input id="cms-s2-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-s2-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">الخدمة 3</div>
+            <input id="cms-s3-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-s3-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">الخدمة 4</div>
+            <input id="cms-s4-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-s4-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">المشروع 1</div>
+            <input id="cms-p1-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-p1-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">المشروع 2</div>
+            <input id="cms-p2-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-p2-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/20 space-y-2">
+            <div class="font-bold text-purple-200">المشروع 3</div>
+            <input id="cms-p3-t" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+            <textarea id="cms-p3-d" rows="2" class="w-full px-3 py-2 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white"></textarea>
+          </div>
+        </div>
+
+        <button type="button" onclick="window.saveSiteContent()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl btn-primary-glow text-white font-black text-sm">
+          حفظ ونشر لجميع الزوار
+        </button>
+      </div>
+
+      <!-- Tab 2: Bookings DB -->
+      <div id="admin-tab-bookings" class="hidden glass-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-1">
+            <input id="bk-search" type="text" oninput="window.renderBookingsTable()" placeholder="بحث بالاسم أو الهاتف أو البريد..."
+              class="px-4 py-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-white text-xs sm:text-sm min-w-[220px]" />
+            <select id="bk-filter" onchange="window.renderBookingsTable()"
+              class="px-4 py-2 rounded-xl bg-purple-950/90 border border-purple-500/30 text-white text-xs sm:text-sm">
+              <option value="ALL">الكل</option>
+              <option value="جديد">جديد</option>
+              <option value="تم التواصل">تم التواصل</option>
+              <option value="مكتمل">مكتمل</option>
+            </select>
+          </div>
+          <button type="button" onclick="window.exportBookingsCSV()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition">
+            تصدير Excel (CSV)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-purple-500/25 text-purple-300">
+                <th class="py-3 px-2">الاسم</th>
+                <th class="py-3 px-2">الهاتف</th>
+                <th class="py-3 px-2">البريد</th>
+                <th class="py-3 px-2">الخدمة</th>
+                <th class="py-3 px-2">التفاصيل</th>
+                <th class="py-3 px-2">الحالة</th>
+                <th class="py-3 px-2">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody" class="divide-y divide-purple-500/15 text-purple-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="app-toast" class="px-5 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-xl"></div>
+
+  <!-- ================= FIREBASE & APP LOGIC ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. FIREBASE CONFIGURATION (Replace with your project keys)
+    // =========================================================
+    const fallbackConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : fallbackConfig;
+
+    let app, auth, db;
+    let firebaseReady = false;
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      firebaseReady = true;
+    } catch (e) {
+      console.warn('Firebase init skipped until valid config is provided.', e);
+    }
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'dz-soft-default';
+    const contentDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'site_content', 'main');
+    const bookingsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+
+    // Toast helper
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('app-toast');
+      t.textContent = msg;
+      t.className = `px-5 py-2.5 rounded-2xl text-white text-xs font-bold shadow-xl show ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Apply content object to live DOM
+    function applySiteContent(d) {
+      if (!d) return;
+      const root = document.documentElement.style;
+      if (d.bg) root.setProperty('--bg-dark', d.bg);
+      if (d.primary) root.setProperty('--primary', d.primary);
+      if (d.secondary) root.setProperty('--secondary', d.secondary);
+
+      const map = {
+        'site-brand-en': d.brandEn, 'site-brand-ar': d.brandAr,
+        'site-contact-phone': d.phone, 'site-contact-email': d.email,
+        'site-hero-badge': d.heroBadge, 'site-hero-title': d.heroTitle, 'site-hero-subtitle': d.heroSub,
+        'site-stat1-val': d.stat1Val, 'site-stat1-lbl': d.stat1Lbl,
+        'site-stat2-val': d.stat2Val, 'site-stat2-lbl': d.stat2Lbl,
+        'site-stat3-val': d.stat3Val, 'site-stat3-lbl': d.stat3Lbl,
+        'site-s1-title': d.s1T, 'site-s1-desc': d.s1D,
+        'site-s2-title': d.s2T, 'site-s2-desc': d.s2D,
+        'site-s3-title': d.s3T, 'site-s3-desc': d.s3D,
+        'site-s4-title': d.s4T, 'site-s4-desc': d.s4D,
+        'site-p1-title': d.p1T, 'site-p1-desc': d.p1D,
+        'site-p2-title': d.p2T, 'site-p2-desc': d.p2D,
+        'site-p3-title': d.p3T, 'site-p3-desc': d.p3D,
+      };
+      for (const [id, val] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el && val) el.textContent = val;
+      }
+    }
+
+    function readDomContentToAdminForm() {
+      document.getElementById('cms-bg').value = getComputedStyle(document.documentElement).getPropertyValue('--bg-dark').trim() || '#0b0518';
+      document.getElementById('cms-primary').value = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#7c3aed';
+      document.getElementById('cms-secondary').value = getComputedStyle(document.documentElement).getPropertyValue('--secondary').trim() || '#a855f7';
+      const setVal = (inp, dom) => { const el = document.getElementById(dom); if (el) document.getElementById(inp).value = el.textContent.trim(); };
+      setVal('cms-brand-en', 'site-brand-en'); setVal('cms-brand-ar', 'site-brand-ar');
+      setVal('cms-phone', 'site-contact-phone'); setVal('cms-email', 'site-contact-email');
+      setVal('cms-hero-badge', 'site-hero-badge'); setVal('cms-hero-title', 'site-hero-title'); setVal('cms-hero-sub', 'site-hero-subtitle');
+      setVal('cms-stat1-val', 'site-stat1-val'); setVal('cms-stat1-lbl', 'site-stat1-lbl');
+      setVal('cms-stat2-val', 'site-stat2-val'); setVal('cms-stat2-lbl', 'site-stat2-lbl');
+      setVal('cms-stat3-val', 'site-stat3-val'); setVal('cms-stat3-lbl', 'site-stat3-lbl');
+      setVal('cms-s1-t', 'site-s1-title'); setVal('cms-s1-d', 'site-s1-desc');
+      setVal('cms-s2-t', 'site-s2-title'); setVal('cms-s2-d', 'site-s2-desc');
+      setVal('cms-s3-t', 'site-s3-title'); setVal('cms-s3-d', 'site-s3-desc');
+      setVal('cms-s4-t', 'site-s4-title'); setVal('cms-s4-d', 'site-s4-desc');
+      setVal('cms-p1-t', 'site-p1-title'); setVal('cms-p1-d', 'site-p1-desc');
+      setVal('cms-p2-t', 'site-p2-title'); setVal('cms-p2-d', 'site-p2-desc');
+      setVal('cms-p3-t', 'site-p3-title'); setVal('cms-p3-d', 'site-p3-desc');
+    }
+
+    async function loadSiteContent() {
+      if (!firebaseReady) return;
+      try {
+        const snap = await getDoc(contentDocRef());
+        if (snap.exists()) applySiteContent(snap.data());
+      } catch (e) {
+        console.warn('Could not fetch site_content (using default content).', e);
+      }
+    }
+
+    // Booking Form Submit
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('bk-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+      const payload = {
+        name: document.getElementById('bk-name').value.trim(),
+        phone: document.getElementById('bk-phone').value.trim(),
+        email: document.getElementById('bk-email').value.trim(),
+        service: document.getElementById('bk-service').value,
+        details: document.getElementById('bk-details').value.trim(),
+        status: 'جديد',
+        createdAt: new Date().toISOString()
+      };
+      try {
+        if (firebaseReady) {
+          await addDoc(bookingsColRef(), { ...payload, serverTime: serverTimestamp() });
+        }
+        document.getElementById('booking-form').classList.add('hidden');
+        document.getElementById('booking-success').classList.remove('hidden');
+        showToast('تم إرسال طلب الاستشارة بنجاح!');
+      } catch (err) {
+        showToast('حدث خطأ أثناء الإرسال، تحقق من إعدادات Firebase.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال طلب الاستشارة';
+      }
+    });
+
+    // ================= HIDDEN ADMIN TRIGGERS =================
+    let secretClicks = 0, secretTimer = null;
+    document.getElementById('footer-secret-logo').addEventListener('click', () => {
+      secretClicks++;
+      clearTimeout(secretTimer);
+      secretTimer = setTimeout(() => { secretClicks = 0; }, 1600);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        openAdminEntry();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openAdminEntry();
+      }
+    });
+
+    function openAdminEntry() {
+      if (firebaseReady && auth.currentUser) {
+        openAdminDashboard();
+      } else {
+        document.getElementById('admin-login-modal').classList.remove('hidden');
+        document.getElementById('admin-login-modal').classList.add('flex');
+      }
+    }
+
+    window.closeAdminLogin = () => {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('flex');
+    };
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('admin-login-err');
+      errBox.classList.add('hidden');
+      const email = document.getElementById('admin-email-inp').value.trim();
+      const pass = document.getElementById('admin-pass-inp').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        window.closeAdminLogin();
+        openAdminDashboard();
+        showToast('مرحباً بك في لوحة التحكم!');
+      } catch (err) {
+        errBox.textContent = 'بيانات الدخول غير صحيحة أو لم يتم تفعيل Email/Password في Firebase Auth.';
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    function openAdminDashboard() {
+      readDomContentToAdminForm();
+      document.getElementById('admin-user-label').textContent = auth?.currentUser?.email || '';
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      loadBookingsFromFirestore();
+    }
+
+    window.closeAdminDashboard = () => {
+      document.getElementById('admin-dashboard').classList.add('hidden');
+    };
+
+    window.adminLogout = async () => {
+      if (firebaseReady) await signOut(auth);
+      window.closeAdminDashboard();
+      showToast('تم تسجيل الخروج بنجاح.');
+    };
+
+    window.switchAdminTab = (tab) => {
+      const isCms = tab === 'cms';
+      document.getElementById('admin-tab-cms').classList.toggle('hidden', !isCms);
+      document.getElementById('admin-tab-bookings').classList.toggle('hidden', isCms);
+      document.getElementById('tab-btn-cms').className = isCms
+        ? 'px-5 py-2.5 rounded-xl text-sm font-bold btn-primary-glow text-white'
+        : 'px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-950/70 border border-purple-500/30 text-purple-200';
+      document.getElementById('tab-btn-bookings').className = !isCms
+        ? 'px-5 py-2.5 rounded-xl text-sm font-bold btn-primary-glow text-white'
+        : 'px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-950/70 border border-purple-500/30 text-purple-200';
+    };
+
+    window.saveSiteContent = async () => {
+      const data = {
+        bg: document.getElementById('cms-bg').value,
+        primary: document.getElementById('cms-primary').value,
+        secondary: document.getElementById('cms-secondary').value,
+        brandEn: document.getElementById('cms-brand-en').value,
+        brandAr: document.getElementById('cms-brand-ar').value,
+        phone: document.getElementById('cms-phone').value,
+        email: document.getElementById('cms-email').value,
+        heroBadge: document.getElementById('cms-hero-badge').value,
+        heroTitle: document.getElementById('cms-hero-title').value,
+        heroSub: document.getElementById('cms-hero-sub').value,
+        stat1Val: document.getElementById('cms-stat1-val').value, stat1Lbl: document.getElementById('cms-stat1-lbl').value,
+        stat2Val: document.getElementById('cms-stat2-val').value, stat2Lbl: document.getElementById('cms-stat2-lbl').value,
+        stat3Val: document.getElementById('cms-stat3-val').value, stat3Lbl: document.getElementById('cms-stat3-lbl').value,
+        s1T: document.getElementById('cms-s1-t').value, s1D: document.getElementById('cms-s1-d').value,
+        s2T: document.getElementById('cms-s2-t').value, s2D: document.getElementById('cms-s2-d').value,
+        s3T: document.getElementById('cms-s3-t').value, s3D: document.getElementById('cms-s3-d').value,
+        s4T: document.getElementById('cms-s4-t').value, s4D: document.getElementById('cms-s4-d').value,
+        p1T: document.getElementById('cms-p1-t').value, p1D: document.getElementById('cms-p1-d').value,
+        p2T: document.getElementById('cms-p2-t').value, p2D: document.getElementById('cms-p2-d').value,
+        p3T: document.getElementById('cms-p3-t').value, p3D: document.getElementById('cms-p3-d').value,
+      };
+      try {
+        await setDoc(contentDocRef(), data, { merge: true });
+        applySiteContent(data);
+        showToast('تم الحفظ والنشر لجميع الزوار بنجاح!');
+      } catch (err) {
+        showToast('تعذر الحفظ في Firestore. تحقق من قواعد الأمان.', true);
+      }
+    };
+
+    // ================= BOOKINGS DATABASE =================
+    let allBookings = [];
+
+    async function loadBookingsFromFirestore() {
+      if (!firebaseReady || !auth.currentUser) return;
+      try {
+        const snap = await getDocs(bookingsColRef());
+        allBookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allBookings.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        window.renderBookingsTable();
+      } catch (err) {
+        showToast('تعذر جلب الحجوزات من قاعدة البيانات.', true);
+      }
+    }
+
+    window.renderBookingsTable = () => {
+      const q = (document.getElementById('bk-search').value || '').toLowerCase();
+      const filter = document.getElementById('bk-filter').value;
+      const tbody = document.getElementById('bookings-tbody');
+      const filtered = allBookings.filter(b => {
+        const matchStatus = filter === 'ALL' || b.status === filter;
+        const matchText = !q || `${b.name} ${b.phone} ${b.email} ${b.service}`.toLowerCase().includes(q);
+        return matchStatus && matchText;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-purple-300">لا توجد حجوزات مطابقة.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(b => `
+        <tr class="hover:bg-purple-900/25">
+          <td class="py-3 px-2 font-bold">${b.name || ''}</td>
+          <td class="py-3 px-2 font-mono" dir="ltr">${b.phone || ''}</td>
+          <td class="py-3 px-2 font-mono" dir="ltr">${b.email || ''}</td>
+          <td class="py-3 px-2">${b.service || ''}</td>
+          <td class="py-3 px-2 max-w-[200px] truncate" title="${b.details || ''}">${b.details || ''}</td>
+          <td class="py-3 px-2">
+            <select onchange="window.updateBookingStatus('${b.id}', this.value)" class="px-2 py-1 rounded-lg bg-purple-950 border border-purple-500/35 text-xs text-white">
+              <option value="جديد" ${b.status === 'جديد' ? 'selected' : ''}>جديد</option>
+              <option value="تم التواصل" ${b.status === 'تم التواصل' ? 'selected' : ''}>تم التواصل</option>
+              <option value="مكتمل" ${b.status === 'مكتمل' ? 'selected' : ''}>مكتمل</option>
+            </select>
+          </td>
+          <td class="py-3 px-2">
+            <button onclick="window.deleteBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/30 text-xs hover:bg-rose-900">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    };
+
+    window.updateBookingStatus = async (id, status) => {
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', id), { status });
+        const item = allBookings.find(b => b.id === id);
+        if (item) item.status = status;
+        showToast('تم تحديث حالة الحجز.');
+      } catch (e) {
+        showToast('خطأ في التحديث.', true);
+      }
+    };
+
+    window.deleteBooking = async (id) => {
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', id));
+        allBookings = allBookings.filter(b => b.id !== id);
+        window.renderBookingsTable();
+        showToast('تم حذف الحجز.');
+      } catch (e) {
+        showToast('خطأ في الحذف.', true);
+      }
+    };
+
+    window.exportBookingsCSV = () => {
+      if (!allBookings.length) return showToast('لا توجد بيانات للتصدير.', true);
+      const headers = ['الاسم', 'الهاتف', 'البريد الإلكتروني', 'الخدمة', 'التفاصيل', 'الحالة', 'التاريخ'];
+      const rows = allBookings.map(b => [b.name, b.phone, b.email, b.service, (b.details || '').replace(/\n/g, ' '), b.status, b.createdAt]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dz-soft-bookings.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel (CSV) بنجاح!');
+    };
+
+    // ================= 5D VISUALS, SOUND & LANGUAGE =================
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0, scrollY = 0;
+    const mouse = { tx: 0, ty: 0 };
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const NODE_COUNT = Math.min(75, Math.floor((window.innerWidth * window.innerHeight) / 18000));
+    const nodes = Array.from({ length: NODE_COUNT }, () => ({
+      x: (Math.random() - 0.5) * width * 1.4,
+      y: (Math.random() - 0.5) * height * 1.4,
+      z: Math.random() * 800 + 150,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      vz: (Math.random() - 0.5) * 0.25,
+    }));
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, width, height);
+      const cx = width / 2 + mouse.tx * 40;
+      const cy = height / 2 + mouse.ty * 30 - scrollY * 0.035;
+      const fov = 520;
+      const proj = nodes.map(n => {
+        n.x += n.vx; n.y += n.vy; n.z += n.vz;
+        if (n.x < -width) n.x = width; if (n.x > width) n.x = -width;
+        if (n.y < -height) n.y = height; if (n.y > height) n.y = -height;
+        if (n.z < 120) n.z = 950; if (n.z > 950) n.z = 120;
+        const s = fov / n.z;
+        return { x: cx + n.x * s, y: cy + n.y * s, r: Math.max(0.8, 2.6 * s), a: Math.min(0.85, (1000 - n.z) / 850) };
+      });
+      for (let i = 0; i < proj.length; i++) {
+        for (let j = i + 1; j < proj.length; j++) {
+          const d = Math.hypot(proj[i].x - proj[j].x, proj[i].y - proj[j].y);
+          if (d < 140) {
+            ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - d / 140) * 0.24})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.moveTo(proj[i].x, proj[i].y); ctx.lineTo(proj[j].x, proj[j].y); ctx.stroke();
+          }
+        }
+      }
+      for (const p of proj) {
+        ctx.fillStyle = `rgba(216, 180, 254, ${p.a})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(drawNetwork);
+    }
+
+    const spotlight = document.getElementById('cursor-spotlight');
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (!isTouch) {
+      window.addEventListener('mousemove', (e) => {
+        mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+        spotlight.style.left = `${e.clientX}px`;
+        spotlight.style.top = `${e.clientY}px`;
+      });
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          card.style.transform = `perspective(900px) rotateX(${((y - r.height / 2) / r.height) * -10}deg) rotateY(${((x - r.width / 2) / r.width) * 10}deg) translateZ(6px)`;
+          card.style.setProperty('--mouse-x', `${(x / r.width) * 100}%`);
+          card.style.setProperty('--mouse-y', `${(y / r.height) * 100}%`);
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+      });
+    } else {
+      spotlight.style.display = 'none';
+    }
+
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in-view'); observer.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Sound FX
+    let soundOn = false, audioCtx = null;
+    function tick(freq = 500, dur = 0.06, vol = 0.02) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.getElementById('sound-icon').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) tick(640, 0.09, 0.03);
+    });
+    document.querySelectorAll('.sound-trigger').forEach(el => {
+      el.addEventListener('mouseenter', () => tick(420, 0.04, 0.015));
+      el.addEventListener('click', () => tick(680, 0.06, 0.02));
+    });
+
+    // Language Toggle
+    const i18n = {
+      ar: {
+        navHome: 'الرئيسية', navServices: 'خدماتنا', navPortfolio: 'أعمالنا', navMethod: 'منهجيتنا', navContact: 'تواصل معنا',
+        navCta: 'ابدأ مشروعك معنا', soundLabel: 'الصوت', heroCta1: 'تواصل مع مستشار تقني', heroCta2: 'استكشف أعمالنا',
+        servicesTitle: 'خدماتنا البرمجية المتكاملة', portTitle: 'أحدث أعمالنا ومشاريعنا', methodTitle: 'كيف نعمل؟ منهجيتنا في التطوير',
+        trustTitle: 'لماذا يثق بنا شركاؤنا في الجزائر؟', bookTitle: 'احجز استشارتك المجانية الآن', bookSubmit: 'إرسال طلب الاستشارة'
+      },
+      en: {
+        navHome: 'Home', navServices: 'Services', navPortfolio: 'Portfolio', navMethod: 'Methodology', navContact: 'Contact',
+        navCta: 'Start Your Project', soundLabel: 'Audio', heroCta1: 'Talk to a Tech Advisor', heroCta2: 'Explore Our Work',
+        servicesTitle: 'Integrated Software Services', portTitle: 'Latest Work & Projects', methodTitle: 'How We Work: Methodology',
+        trustTitle: 'Why Partners Trust Us in Algeria', bookTitle: 'Book Your Free Consultation', bookSubmit: 'Submit Consultation Request'
+      }
+    };
+    let lang = 'ar';
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.body.classList.toggle('lang-en', lang === 'en');
+      document.getElementById('lang-label').textContent = lang === 'ar' ? 'EN' : 'AR';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (i18n[lang][k]) el.textContent = i18n[lang][k];
+      });
+    });
+
+    // Mobile Menu
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const m = document.getElementById('mobile-menu');
+      m.classList.toggle('hidden'); m.classList.toggle('flex');
+    });
+
+    // Boot
+    window.addEventListener('load', () => {
+      drawNetwork();
+      loadSiteContent();
+      if (firebaseReady) onAuthStateChanged(auth, () => {});
+    });
+  </script>
+</body>
+</html>
